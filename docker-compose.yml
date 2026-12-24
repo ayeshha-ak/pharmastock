@@ -1,0 +1,54 @@
+# Full stack: PostgreSQL, the API, the reminder and morning-summary worker and the web app.
+#   docker compose up --build
+#   docker compose run --rm api python -m pharmastock.seed   # optional demo data
+# Then open http://localhost:3000
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: pharmastock
+      POSTGRES_PASSWORD: pharmastock
+      POSTGRES_DB: pharmastock
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U pharmastock"]
+      interval: 3s
+      retries: 20
+
+  api:
+    build: ./backend
+    environment: &api-env
+      PHARMA_DATABASE_URL: postgresql+psycopg://pharmastock:pharmastock@db:5432/pharmastock
+      PHARMA_SECRET_KEY: ${PHARMA_SECRET_KEY:-local-compose-secret-change-me-0123456789}
+      PHARMA_PUBLIC_APP_URL: http://localhost:3000
+      PHARMA_EMAIL_BACKEND: console
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/health')"]
+      interval: 5s
+      retries: 20
+
+  worker:
+    build: ./backend
+    command: ["python", "-m", "pharmastock.worker"]
+    environment: *api-env
+    depends_on:
+      api:
+        condition: service_healthy
+
+  web:
+    build:
+      context: ./frontend
+      args:
+        BACKEND_URL: http://api:8000
+    ports:
+      - "3000:3000"
+    depends_on:
+      api:
+        condition: service_healthy
+
+volumes:
+  pgdata:
