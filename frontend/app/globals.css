@@ -1,0 +1,142 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+  PharmaStock palette, taken from the counter itself:
+  pine    the dark green of a pharmacy sign and shelf labels
+  foil    the silver of a blister strip
+  mint    the go colour for a safe, in-date sale
+  amber   near expiry
+  recall  expired, out of stock, stop
+*/
+@theme {
+  --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Bricolage Grotesque Variable", "IBM Plex Sans", ui-sans-serif, sans-serif;
+  --font-stamp: "IBM Plex Mono", ui-monospace, monospace;
+
+  --color-pine-50: #eef6f4;
+  --color-pine-100: #d5e9e4;
+  --color-pine-200: #aed4ca;
+  --color-pine-300: #7db7a9;
+  --color-pine-400: #4f9585;
+  --color-pine-500: #2f7a6a;
+  --color-pine-600: #1f6255;
+  --color-pine-700: #174f45;
+  --color-pine-800: #12433b;
+  --color-pine-900: #0e3b34;
+  --color-pine-950: #072520;
+
+  --color-mint-50: #e9f8f3;
+  --color-mint-100: #c9efe3;
+  --color-mint-300: #6fd2b2;
+  --color-mint-400: #2fb58d;
+  --color-mint-500: #16997a;
+  --color-mint-600: #12866b;
+  --color-mint-700: #0d6b55;
+
+  --color-foil-50: #f7f9f9;
+  --color-foil-100: #eef2f1;
+  --color-foil-200: #dfe6e4;
+  --color-foil-300: #c7d1ce;
+  --color-foil-400: #9aa8a4;
+
+  --color-amber-450: #d99a06;
+  --color-recall-50: #fcefed;
+  --color-recall-100: #f8d8d4;
+  --color-recall-500: #d2473c;
+  --color-recall-600: #c2382e;
+  --color-recall-700: #9e2b23;
+
+  --color-ink: #13201e;
+  --color-paper: #f4f7f6;
+
+  --shadow-lift: 0 1px 0 rgb(14 59 52 / 0.04), 0 10px 30px -18px rgb(14 59 52 / 0.35);
+}
+
+:root {
+  color-scheme: light;
+}
+
+.dark {
+  color-scheme: dark;
+}
+
+body {
+  @apply bg-paper text-ink antialiased dark:bg-[#0a1a17] dark:text-foil-100;
+}
+
+::selection {
+  @apply bg-mint-100 text-pine-950;
+}
+
+:focus-visible {
+  @apply outline-2 outline-offset-2 outline-mint-500;
+}
+
+.font-display {
+  font-family: var(--font-display);
+  font-optical-sizing: auto;
+}
+
+.stamp {
+  font-family: var(--font-stamp);
+  letter-spacing: 0.02em;
+}
+
+@layer components {
+  /* Panels have one radius; tables inside them stay square. */
+  .panel {
+    @apply rounded-2xl border border-foil-200 bg-white dark:border-white/10 dark:bg-white/[0.03];
+  }
+
+  .input {
+    @apply w-full rounded-lg border border-foil-300 bg-white px-3 py-2 text-sm text-ink placeholder:text-foil-400
+      transition focus:border-mint-500 focus:outline-none focus:ring-4 focus:ring-mint-500/15
+      disabled:cursor-not-allowed disabled:opacity-60 dark:border-white/15 dark:bg-white/5 dark:text-foil-100;
+  }
+
+  .label {
+    @apply mb-1.5 block text-[13px] font-medium text-pine-800 dark:text-foil-300;
+  }
+
+  .table {
+    @apply w-full text-sm;
+  }
+  .table th {
+    @apply border-b border-foil-200 px-4 py-2.5 text-left text-xs font-medium text-foil-400 dark:border-white/10;
+  }
+  .table td {
+    @apply border-b border-foil-100 px-4 py-3 align-middle dark:border-white/5;
+  }
+  .table tbody tr:last-child td {
+    @apply border-b-0;
+  }
+  .table tbody tr {
+    @apply transition-colors hover:bg-foil-50 dark:hover:bg-white/[0.03];
+  }
+
+  /* Perforated edge like a strip of tablets, used as a divider on the public site. */
+  .perforation {
+    background-image: radial-gradient(circle, var(--color-foil-300) 1.4px, transparent 1.6px);
+    background-size: 12px 6px;
+    background-repeat: repeat-x;
+    height: 6px;
+  }
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
