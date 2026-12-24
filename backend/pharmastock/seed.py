@@ -401,8 +401,8 @@ class Demo:
                     )
                 )
         for sid, lines in orders.items():
-            # Leave the last few days' worth of a couple of items out of stock for the order list
-            if day > self.today - timedelta(days=4):
+            # A few items stop arriving, so the order list and "out of stock" have something to show
+            if day > self.today - timedelta(days=25):
                 lines = [ln for ln in lines if ln[0].brand not in {"Azitrex", "Esonex", "Losanex"}]
             if lines:
                 supplier = next(s for s in self.suppliers.values() if s.id == sid)
@@ -413,7 +413,7 @@ class Demo:
     def _day_of_sales(self, day: date, partial: bool):
         rng, db = self.rng, self.db
         weekend_boost = 1.25 if day.weekday() in (4, 5) else 1.0
-        bills = int(rng.gauss(46, 6) * weekend_boost)
+        bills = int(rng.gauss(58, 7) * weekend_boost)
         now_local = datetime.now(TZ)
         close_hour = now_local.hour if partial else 23
         if partial and close_hour < 10:
@@ -561,9 +561,9 @@ class Demo:
         )
         if day.day == 1:
             for cat, amount, cash in (
-                ("Rent", 85000, False),
-                ("Salaries", 160000, False),
-                ("Electricity", 38000, False),
+                ("Rent", 45000, False),
+                ("Salaries", 95000, False),
+                ("Electricity", 21000, False),
             ):
                 db.add(
                     Expense(
@@ -754,7 +754,27 @@ class Demo:
         db.add(c2)
         # One offline bill that sold more than the system had
         p = by_brand["Azitrex"]
-        extra = available_units(db, p.id, today) + 6
+        left = available_units(db, p.id, today)
+        if left:  # a clinic bought the last boxes yesterday evening
+            set_clock(at(today - timedelta(days=1), 20, 15))
+            create_sale(
+                db,
+                company,
+                self.pharmacist,
+                client_ref=uuid.uuid4().hex,
+                lines=[LineRequest(p, left, "unit", Decimal(0))],
+                today=today - timedelta(days=1),
+                payment_method=PayMethod.CASH,
+                tendered=Decimal(0),
+                customer=None,
+                patient_name="City Care Clinic (demo)",
+                doctor_name="Dr. Kamran Aslam",
+                prescription_ref="RX-CLINIC-1",
+                offline=False,
+                sold_at=at(today - timedelta(days=1), 20, 15),
+            )
+            set_clock(None)
+        extra = 6
         sale, _ = create_sale(
             db,
             company,
